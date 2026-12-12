@@ -1,0 +1,13 @@
+services:
+  windcine:
+    build: .
+    container_name: windcine
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./config.json:/app/config.json
+      - ./windcine.db:/app/windcine.db
+      - ./images:/app/images
+      - ./state:/app/state
+      - ./windcine.log:/app/windcine.log

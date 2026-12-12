@@ -1,0 +1,70 @@
+{
+  "version": "1.0.0",
+  "server": {
+    "host": "0.0.0.0",
+    "port": 8080,
+    "auto_open_browser": true
+  },
+  "logging": {
+    "enabled": false
+  },
+  "webdav": {
+    "url": "http://192.168.1.100:5244/dav/115",
+    "username": "${WEBDAV_USER}",
+    "password": "${WEBDAV_PASS}",
+    "redirect_302": true
+  },
+  "tmdb": {
+    "api_key": "${TMDB_API_KEY}",
+    "proxy": "http://127.0.0.1:7897",
+    "language": "zh-CN"
+  },
+  "scan": {
+    "video_exts": [
+      ".mkv",
+      ".mp4",
+      ".avi",
+      ".mov",
+      ".wmv",
+      ".flv",
+      ".ts",
+      ".m2ts",
+      ".iso"
+    ],
+    "subtitle_exts": [
+      ".srt",
+      ".ass",
+      ".ssa",
+      ".vtt",
+      ".sub"
+    ],
+    "skip_keywords": [
+      "sample",
+      "trailer",
+      "extras",
+      "featurettes",
+      "behind the scenes",
+      "bdmv",
+      "certificate"
+    ],
+    "max_sub_dirs": 50,
+    "scan_interval": 1,
+    "skip_interval": 0.4,
+    "tmdb_delay": 0.4,
+    "retry_count": 3,
+    "retry_delay": 3,
+    "max_consecutive_errors": 3,
+    "max_consecutive_empty": 50
+  },
+  "storage": {
+    "db_path": "windcine.db",
+    "images_dir": "images",
+    "state_dir": "state"
+  },
+  "player": {
+    "external_player": "",
+    "pc": "",
+    "mobile": "",
+    "tv": ""
+  }
+}

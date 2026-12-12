@@ -1,0 +1,88 @@
+============================================================
+WindCine（风影库）使用与配置说明
+============================================================
+
+      特别说明
+----------------------------------------------------------------
+本软件必须搭配openlist和rclone使用
+
+一、运行与部署方式
+----------------------------------------------------------------
+1. Windows：
+   - 双击 WindCine.exe 启动服务，右下角系统托盘会出现 WindCine 图标，
+     浏览器将自动打开 http://127.0.0.1:8080 。
+   - 提示：exe文件由 PyInstaller 打包，若遇 Windows 安全中心误报，
+     添加信任或直接使用 Python 源码 / Docker 部署即可。
+     
+     Linux：
+    - 将start.sh赋予执行权限
+      chmod +x start.sh
+      执行
+      ./start.sh
+      即可检测 python3 及缺失依赖并安装，随后在后台静默启动 main.py 并输出进程 PID；如需查看运行状态可使用 
+      ps -ef | grep "[m]ain.py"
+      停止服务可使用
+      pkill -f "python3 main.py" 或 kill <PID>。
+
+2. Python 源码运行：
+   - 安装依赖：pip install -r requirements.txt
+   - 启动服务：python main.py
+
+3. Docker 一键部署（支持 x86_64 与 ARM64 双架构）：
+   - 镜像地址：ghcr.io/lyzhanghfeng-hub/windcine:latest
+   - 映射 config.json、windcine.db、images、state 目录至宿主机即可持久保存数据。
+
+4. 环境变量配置（推荐，避免配置文件明文保存密码）：
+   在配置文件或 D:\windcine.env 中填写：
+   WEBDAV_USER=你的网盘账号
+   WEBDAV_PASS=你的网盘密码
+   TMDB_API_KEY=你的TMDB_API密钥
+
+5. 触发扫描：
+   - 点击页面任意位置唤出顶部工具栏。
+   - 在顶部输入框填入要扫描的目录（例如 M:\movie 或 /电影），连续点击两次左侧「扫描图标」即可启动后台扫描。
+   - 若输入框留空直接点击两次扫描图标，则按上次保存的断点游标（state/scan_cursor.txt）继续扫描。
+
+------------------------------------------------------------
+二、config.json 核心配置项详解
+------------------------------------------------------------
+1. [server] 服务监听
+   - host: 监听地址，默认 "0.0.0.0"（允许局域网手机/电视扫码访问）。
+   - port: 服务端口，默认 8080。
+   - auto_open_browser: 启动时是否自动打开浏览器（true / false）。
+
+2. [logging] 日志开关
+   - enabled: 是否生成 windcine.log 日志文件。设为 false 时完全静默不写磁盘；排查问题时可改为 true（内置全局账密脱敏）。
+
+3. [webdav] 网盘源配置
+   - url: WebDAV 完整地址（如 http://192.168.1.100:5244/dav/115）。
+   - username / password: 支持 "${WEBDAV_USER}" 环境变量占位符。
+   - redirect_302: 是否优先使用 WebDAV 302 直链重定向播放（默认 true）。
+
+4. [tmdb] 刮削配置
+   - api_key: TMDB v3 API Key，支持 "${TMDB_API_KEY}" 占位符。
+   - proxy: 代理地址（如 "http://127.0.0.1:7897"），直连网络留空 "" 即可。
+   - language: 刮削语言，默认 "zh-CN"。
+
+5. [scan] 扫描与防风控限流参数（重要）
+   - video_exts: 识别的视频后缀列表。
+   - subtitle_exts: 自动匹配的同目录同前缀外挂字幕后缀（.srt/.ass/.ssa/.vtt/.sub）。
+   - skip_keywords: 自动跳过的文件夹/文件关键词（如 sample、trailer、bdmv）。
+   - max_sub_dirs (默认 50): 单个目录下最多展开的子文件夹数量上限，超出的部分将被截断，防止单次展开过多目录触发风控；若合集文件夹内超过 50 部影片可调大至 200。
+   - scan_interval (默认 1): 每扫完一个包含视频文件的目录后休眠的秒数。115/阿里网盘建议 1.0~1.5 秒，纯本地硬盘可设为 0.1 秒。
+   - skip_interval (默认 0.4): 扫到不含直接视频文件的纯子目录层级时的短休眠秒数。
+   - tmdb_delay (默认 0.4): 每向 TMDB 请求一次影片信息后的间隔秒数，防 API 限流。
+   - retry_count (默认 2): 读取目录或请求 TMDB 失败时的单次原地重试次数（设为 0 则不重试）。
+   - retry_delay (默认 2): 单次原地重试前的等待秒数。
+   - max_consecutive_errors (默认 3): 连续读取目录失败达到此次数时，自动保存断点游标并暂停扫描。
+   - max_consecutive_empty (默认 50): 连续遇到无视频也无子目录的空文件夹达到此次数时，触发熔断并暂停扫描。
+
+6. [storage] 数据存储路径
+   - db_path: 数据库文件路径，默认 "windcine.db"。
+   - images_dir: 海报与演员头像缓存目录，默认 "images"。
+   - state_dir: 断点续扫队列与游标目录，默认 "state"。
+
+7. [player] 播放器调度
+   - pc / mobile / tv: 分别指定电脑、手机、电视端点击播放时调用的播放器。
+   - 留空 "" 表示使用内置网页播放器；可填 potplayer、nplayer、infuse、vlc、mpv、kodi。
+============================================================
